@@ -131,6 +131,60 @@ async function loadTranscript(meeting) {
   }
 }
 
+// --- "Don't see yours?" request form -----------------------------------
+
+const USPS_STATES = [
+  "AL","AK","AS","AZ","AR","CA","CO","CT","DE","DC","FL","GA","GU","HI","ID",
+  "IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE",
+  "NV","NH","NJ","NM","NY","NC","ND","MP","OH","OK","OR","PA","PR","RI","SC",
+  "SD","TN","TX","UT","VT","VA","VI","WA","WV","WI","WY",
+];
+
+const requestForm = document.getElementById("request-form");
+const requestName = document.getElementById("request-name");
+const requestState = document.getElementById("request-state");
+const requestMsg = document.getElementById("request-msg");
+
+for (const st of USPS_STATES) {
+  const opt = document.createElement("option");
+  opt.value = st;
+  opt.textContent = st;
+  requestState.appendChild(opt);
+}
+
+requestForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = requestName.value.trim();
+  const state = requestState.value;
+  requestMsg.classList.remove("hidden", "ok");
+  try {
+    const resp = await fetch("/api/council-requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, state }),
+    });
+    const body = await resp.json();
+    if (!resp.ok) throw new Error(body.detail || `Request failed (${resp.status})`);
+    if (body.status === "queued") {
+      requestMsg.classList.add("ok");
+      requestMsg.textContent =
+        `Got it — ${body.name}, ${body.state} is queued for collection.`;
+      requestForm.reset();
+    } else if (body.status === "already_requested") {
+      requestMsg.textContent =
+        `${body.name}, ${body.state} is already on the request list.`;
+    } else {
+      requestMsg.textContent =
+        `Good news — we already have ${body.meeting_count} meeting${body.meeting_count === 1 ? "" : "s"} ` +
+        `for ${body.name}, ${body.state}. Pick ${body.state} above to browse them.`;
+    }
+  } catch (err) {
+    requestMsg.textContent = `Something went wrong: ${err.message}`;
+  }
+});
+
+// ------------------------------------------------------------------------
+
 stateSelect.addEventListener("change", loadCouncils);
 
 let debounce;

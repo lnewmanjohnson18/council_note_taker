@@ -46,6 +46,14 @@ Indexed on `(council_state, council_name, meeting_date)`. Not unique — a counc
 
 `02_silver.sql` is idempotent (`IF NOT EXISTS` / `ON CONFLICT`), so it can be applied to an existing database with `docker compose exec -T postgres psql -U council -d council_notes -f - < init/02_silver.sql` — no volume reset needed.
 
+### council_requests (03_council_requests.sql)
+
+Councils users have asked us to collect — the work queue for the future
+automated meeting finder. Same `council_name`/`council_state` shape and CHECKs
+as `meetings`, plus `created_at`; unique on `(council_state, council_name)` so
+a council is only queued once. Idempotent script, applied the same way as
+`02_silver.sql`.
+
 ## council_db (Python access utilities)
 
 Installable package (`pip install -e .\db[dev]` from the repo root) used by the ETL, analysis app, and frontend:
@@ -53,6 +61,7 @@ Installable package (`pip install -e .\db[dev]` from the repo root) used by the 
 ```python
 from council_db import (
     insert_transcript, find_transcripts, get_meeting, get_stats, split_council,
+    add_council_request, list_council_requests,
     get_tags, get_or_create_tag, insert_summary, get_summary,
     find_sections_by_tag, unsummarized_meeting_ids,
 )
@@ -70,6 +79,10 @@ meeting = get_meeting(meeting_id, include_transcript=False)
 stats = get_stats()   # totals + per-council meeting counts and date ranges
 
 split_council("Champaign, IL")  # -> ("Champaign", "IL"), for legacy combined labels
+
+# meeting-finder request queue
+request, created = add_council_request("Springfield", "IL")  # idempotent
+queue = list_council_requests()                              # oldest first
 
 # silver layer
 tags = get_tags()                              # all current tags, alphabetical

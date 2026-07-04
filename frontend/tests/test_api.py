@@ -28,6 +28,9 @@ def client():
     with TestClient(app) as c:
         yield c
     conn.execute("DELETE FROM meetings WHERE id = ANY(%s)", (ids,))
+    conn.execute(
+        "DELETE FROM council_requests WHERE council_state = 'ZZ'"
+    )
     conn.commit()
     conn.close()
 
@@ -69,6 +72,29 @@ def test_tag_search_is_explicitly_unavailable(client):
     )
     assert resp.status_code == 501
     assert client.get("/api/tags").json() == {"available": False, "tags": []}
+
+
+def test_council_request_lifecycle(client):
+    first = client.post(
+        "/api/council-requests", json={"name": "Requestville", "state": "zz"}
+    ).json()
+    assert first == {"status": "queued", "name": "Requestville", "state": "ZZ"}
+
+    repeat = client.post(
+        "/api/council-requests", json={"name": "Requestville", "state": "ZZ"}
+    ).json()
+    assert repeat["status"] == "already_requested"
+
+    have = client.post(
+        "/api/council-requests", json={"name": "Testville", "state": "ZZ"}
+    ).json()
+    assert have["status"] == "already_have_meetings"
+    assert have["meeting_count"] >= 2
+
+    bad = client.post(
+        "/api/council-requests", json={"name": "Oops, ZZ", "state": "ZZ"}
+    )
+    assert bad.status_code == 422
 
 
 def test_index_serves_ui(client):
