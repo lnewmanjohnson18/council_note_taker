@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "council-notes"
+version = "0.1.0"
+description = "Automated transcript extraction and summarization for city council meetings"
+requires-python = ">=3.11"
+dependencies = [
+    "yt-dlp>=2026.6.9",
+    "youtube-transcript-api>=1.2",
+]
+
+[project.optional-dependencies]
+# Approach 2 (ASR fallback): only needed when a video has no captions at all.
+# faster-whisper decodes audio via PyAV, so no system ffmpeg install is required.
+asr = ["faster-whisper>=1.0"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+council-notes = "council_notes.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

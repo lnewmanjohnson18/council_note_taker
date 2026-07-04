@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "council-silver"
+version = "0.1.0"
+description = "Silver layer: Claude-generated summaries, sections, and tags for meeting transcripts"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.90",
+    # local sibling package (db/) — install it first: pip install -e .\db
+    "council-db>=0.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+council-summarize = "council_silver.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

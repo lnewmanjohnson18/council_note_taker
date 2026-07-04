@@ -1,0 +1,161 @@
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --ink: #1d2733;
+  --muted: #5c6b7a;
+  --accent: #1f5fa8;
+  --accent-soft: #e7f0fa;
+  --line: #dde3ea;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 1.5rem 2rem 1.25rem;
+}
+
+h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.01em; }
+.tagline { margin: 0.25rem 0 0; color: var(--muted); }
+.stats { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--muted); }
+
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+
+.search-card {
+  display: grid;
+  grid-template-columns: 10rem 1fr 1fr;
+  gap: 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+@media (max-width: 44rem) { .search-card { grid-template-columns: 1fr; } }
+
+.field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.field select, .field input {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}
+.field input:disabled { background: var(--bg); color: var(--muted); cursor: not-allowed; }
+.field select:focus, .field input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+.badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  vertical-align: middle;
+}
+
+.results { margin-top: 1.25rem; display: grid; gap: 0.75rem; }
+.hint { color: var(--muted); }
+
+.council {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.85rem 1.1rem;
+  cursor: pointer;
+}
+.council:hover { border-color: var(--accent); background: var(--accent-soft); }
+.council .name { font-weight: 600; }
+.council .meta { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+
+.meetings { margin-top: 1.25rem; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.panel-head h2 { margin: 0; font-size: 1.15rem; }
+
+.close {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--accent);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+}
+.close:hover { background: var(--accent-soft); }
+
+#meetings-list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+#meetings-list button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+#meetings-list button:hover { border-color: var(--accent); background: var(--accent-soft); }
+#meetings-list .date { font-weight: 600; }
+#meetings-list .meta { color: var(--muted); font-size: 0.85rem; }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 28, 38, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.overlay-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  width: min(56rem, 100%);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+#transcript-body {
+  margin: 0.9rem 0 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.hidden { display: none; }

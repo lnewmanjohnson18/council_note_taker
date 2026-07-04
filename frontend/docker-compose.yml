@@ -1,0 +1,23 @@
+name: council-notes-frontend
+
+# Joins the network created by db/docker-compose.yml, so the db stack must be
+# up first (cd ../db && docker compose up -d). Inside that network the
+# database's hostname is the db compose service name: "postgres".
+services:
+  frontend:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    container_name: council-notes-frontend
+    environment:
+      COUNCIL_DB_DSN: postgresql://${POSTGRES_USER:-council}:${POSTGRES_PASSWORD:-council}@postgres:5432/${POSTGRES_DB:-council_notes}
+    ports:
+      - "${FRONTEND_PORT:-8001}:8000"
+    networks:
+      - db
+    restart: unless-stopped
+
+networks:
+  db:
+    external: true
+    name: council-notes-db_default

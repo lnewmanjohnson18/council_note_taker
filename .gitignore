@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.env
+*.egg-info/
+.pytest_cache/
+work/
+# stray transcript dumps from manual CLI runs; curated samples live in etl/source_data/
+/*.txt
+/etl/*.txt

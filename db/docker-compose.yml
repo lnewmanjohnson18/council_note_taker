@@ -1,0 +1,25 @@
+name: council-notes-db
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: council-notes-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-council_notes}
+      POSTGRES_USER: ${POSTGRES_USER:-council}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-council}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # postgres:18 images keep PGDATA under /var/lib/postgresql/<major>/,
+      # so the volume mounts the parent dir (not .../data as in <=17)
+      - pgdata:/var/lib/postgresql
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-council} -d ${POSTGRES_DB:-council_notes}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
