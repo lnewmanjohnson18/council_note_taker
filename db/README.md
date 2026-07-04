@@ -21,6 +21,23 @@ Or from the host: `postgresql://council:council@localhost:5432/council_notes`
 
 Defaults (db `council_notes`, user/password `council`, port `5432`) can be overridden with `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_PORT`, e.g. via a `db/.env` file.
 
+## Seeding sample data
+
+After starting the container, populate `meetings` from the transcripts bundled
+in `etl/bronze/source_data/`:
+
+```sh
+council-db-init            # requires: pip install -e .\db
+```
+
+It parses each transcript file, derives the council from the folder name
+(`champaign_il` → `Champaign, IL`) and the meeting date from the filename's
+`YYYY-MM-DD` prefix (falling back to a `date:` header field), and inserts it.
+Re-running is safe — a meeting already present for the same council and date is
+skipped, and files with no determinable date (e.g. the Arlington sample) are
+reported and skipped. Point it elsewhere with `--source-dir DIR`. Only needs
+the `council_db` package (psycopg) — not the bronze ETL's yt-dlp/Whisper stack.
+
 ## Schema
 
 `init/` holds numbered SQL scripts that the official Postgres image runs, in order, when the data volume is first created. They do NOT re-run on an existing volume — after changing the schema, either add a new numbered script and `docker compose down -v`, or apply the change manually.

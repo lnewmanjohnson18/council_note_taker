@@ -34,6 +34,8 @@ The database is a containerized Postgres under `db/` (see `db/README.md`): `dock
 
 `db/` also holds `council_db`, the installable Python package (`pip install -e .\db[dev]`) the other components use to access the database. Bronze utils: `insert_transcript()`, `find_transcripts()` (per-municipality, with date filters and a metadata-only mode), `get_meeting()`, `get_stats()`, `split_council()`, plus `add_council_request()`/`list_council_requests()` over the `council_requests` table (`03_council_requests.sql`, idempotent) — user-requested councils queued for the future meeting finder, fed by the frontend's "Don't see yours?" form. Silver utils (`silver_utils.py`): `get_tags()`, `get_or_create_tag()`, `insert_summary()` (replaces on re-run, resolves/creates tags), `get_summary()`, `find_sections_by_tag()`, `unsummarized_meeting_ids()`. Connection resolution: explicit `conn=` kwarg (caller-managed transaction, no commit) > `COUNCIL_DB_DSN` env var > docker-compose defaults. Its tests are integration tests against the running container (auto-skipped when it's down) and roll themselves back.
 
+Seeding: `council-db-init` (console script from `db_init.py`, needs only `council_db`/psycopg — not bronze's yt-dlp stack) populates `meetings` from `etl/bronze/source_data/`. It derives council from the folder name (`champaign_il` → `Champaign, IL`) and date from the filename's `YYYY-MM-DD` prefix (falling back to a `date:` header field), parses the `#`-comment header off each transcript, and inserts the body. Idempotent — skips meetings already present for the same council+date, and skips files with no determinable date. This is the first bronze→DB ingestion path; the general finder-driven ingestion is still to come.
+
 The frontend is a containerized FastAPI app under `frontend/` (see `frontend/README.md`): a JSON API over `council_db` plus a no-build-step static UI (vanilla HTML/JS/CSS) for picking a state, filtering municipalities, browsing a council's meetings, and reading full transcripts. Its image is built from the repo root so it can install the sibling `db/` package, and its compose stack joins the db stack's network (`council-notes-db_default`, db hostname `postgres`) — start `db/` first, then `docker compose up -d --build` from `frontend/`, then open http://localhost:8001. Tag search is already in the API shape (`/api/tags`, `tag=` param returning 501) and shown disabled in the UI until the analysis stage populates tags. Its tests follow the db package's convention: integration tests against the running container, auto-skipped when it's down.
 
 ## Structure
@@ -70,6 +72,7 @@ db/
   src/council_db/
     db_utils.py         bronze access: insert_transcript / find_transcripts / get_stats / ...
     silver_utils.py     silver access: get_tags / insert_summary / find_sections_by_tag / ...
+    db_init.py          council-db-init console script: seed meetings from source_data
   tests/                integration tests (need the container up; roll back their writes)
   README.md             usage, connection info, schema and API reference
 frontend/
@@ -110,7 +113,7 @@ frontend/
 ## Not yet built (planned)
 
 - **Discovery/scraping**: finding council meeting recordings and minutes across US municipalities (Cablecast per-site discovery exists; YouTube still needs a hand-supplied URL; no cross-municipality index yet)
-- **Ingestion into the DB**: the bronze ETL writes transcripts to files today; wiring it to insert into `meetings` is next
+- **Ingestion into the DB**: `council-db-init` bulk-loads the bundled `source_data/` transcripts into `meetings`; the live bronze CLI still writes to files, so wiring `council-notes` to insert directly (and a finder-driven ingestion) is next
 - **Gold layer**: definition TBD
 - **Storage evolution**: full-text search; a real migration tool (init scripts only run on a fresh volume; `02_silver.sql` was written idempotently as a stopgap)
 - **Front-end silver integration**: the frontend's tag filter and `/api/tags` still return 501/disabled — wire them to `council_db.get_tags()` / `find_sections_by_tag()`, and surface summaries alongside transcripts

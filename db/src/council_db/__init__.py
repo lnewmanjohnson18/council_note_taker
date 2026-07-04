@@ -27,6 +27,11 @@ from .silver_utils import (
     normalize_tag,
     unsummarized_meeting_ids,
 )
+from .db_init import (
+    council_from_folder,
+    load_source_data,
+    parse_transcript_file,
+)
 
 __all__ = [
     "DEFAULT_DSN",
@@ -39,6 +44,7 @@ __all__ = [
     "Tag",
     "add_council_request",
     "connect",
+    "council_from_folder",
     "find_sections_by_tag",
     "find_transcripts",
     "get_meeting",
@@ -49,7 +55,9 @@ __all__ = [
     "insert_summary",
     "insert_transcript",
     "list_council_requests",
+    "load_source_data",
     "normalize_tag",
+    "parse_transcript_file",
     "split_council",
     "unsummarized_meeting_ids",
 ]

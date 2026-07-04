@@ -14,5 +14,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
+[project.scripts]
+council-db-init = "council_db.db_init:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
